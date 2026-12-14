@@ -18,6 +18,8 @@ to DOCX. Workspace scope, corpus integrity checks, and session state live locall
 
 ## Architecture
 
+![Shutong architecture with retrieval trials, host skills and verified section evidence](docs/images/shutong-architecture.png)
+
 ```text
 Host agent and project skills
   ├─ Python backend over MCP or DeepSeek Harness RPC
@@ -111,6 +113,8 @@ session start, confirms the active work, and routes only necessary tasks to
 Workspace Planner, Bibliographer, Ingestor, and Verifier.
 
 ### The workflow, step by step
+
+![Shutong workflow from a section question through evidence audit and draft review](docs/images/shutong-workflow.png)
 
 1. Confirm the work and choose the source scope.
 2. Discover sources, approve access and ingest them.

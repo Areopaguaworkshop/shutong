@@ -200,7 +200,7 @@ function missing(stage: string, extra: Record<string, unknown>): Record<string, 
   return { stage, ...extra };
 }
 
-function auditPaper(paperId: string, corpusRoot: string): Record<string, unknown> {
+function auditPaper(paperId: string, corpusRoot: string, sectionClaims?: string[]): Record<string, unknown> {
   const paperDir = path.join(projectRoot(corpusRoot), "papers", paperId);
   const manifest = readJsonFile(path.join(paperDir, "paper.json"));
   if (!manifest) {
@@ -422,6 +422,14 @@ function auditPaper(paperId: string, corpusRoot: string): Record<string, unknown
       validClaims.add(claimId);
     }
   }
+  for (const claimId of sectionClaims ?? []) {
+    if (!validClaims.has(claimId)) {
+      missingItems.push(missing("section_claim", { claim_id: claimId, required: "current verified claim in this paper" }));
+    }
+  }
+  if (sectionClaims?.length === 0) {
+    missingItems.push(missing("section_claim", { required: "at least one supporting claim" }));
+  }
   if (validClaims.size === 0) {
     missingItems.push(
       missing("claims", {
@@ -452,6 +460,7 @@ function auditPaper(paperId: string, corpusRoot: string): Record<string, unknown
 
 export async function handlePaperAudit(args: {
   paper_id?: string;
+  section_claim_ids?: string[];
 }): Promise<Record<string, unknown>> {
   const cfg = runtimeConfig();
   const paperId = args.paper_id ?? activePaperId(cfg.corpusRoot);
@@ -464,7 +473,7 @@ export async function handlePaperAudit(args: {
     };
   }
   try {
-    return auditPaper(paperId, cfg.corpusRoot);
+    return auditPaper(paperId, cfg.corpusRoot, args.section_claim_ids);
   } catch (error) {
     const failure = error as AuditFailure;
     return {

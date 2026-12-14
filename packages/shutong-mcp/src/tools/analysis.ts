@@ -3,7 +3,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { buildMerkleTree, hashPayload, pythonJsonDumpsSpaced, sha256Hex } from "../contract/hash.ts";
 import { canonicalizeText } from "../search/tokenize.ts";
-import { getSearchIndex, runtimeConfig } from "./context.ts";
+import { runtimeConfig } from "./context.ts";
+import { validatedIngestion } from "./audit.ts";
 import { paperDir, readPaper, sourcePaper } from "./paper-store.ts";
 
 const MODES = ["concordance", "collocations", "contextual_sentiment", "quotation", "text_reuse"] as const;
@@ -331,18 +332,13 @@ async function scope(
     throw new AnalysisError("source_not_ingested", "Analysis requires approved, ingested sources belonging to this paper.");
   }
 
-  const index = await getSearchIndex();
   const cfg = runtimeConfig();
   const nodes: AnalysisNode[] = [];
   const sources: AnalysisSource[] = [];
   for (const sourceId of [...sourceIds].sort()) {
-    const rows = index.db
-      .prepare("SELECT id, folder, csl_json FROM sources WHERE id=?")
-      .all(sourceId) as unknown as Array<{ id: string; folder: string; csl_json: string }>;
-    if (rows.length !== 1) throw new AnalysisError("unverified_source", `Missing or ambiguous corpus evidence: ${sourceId}`);
-    const row = rows[0];
-    const document = JSON.parse(readFileSync(path.join(cfg.corpusRoot, row.folder, "document.json"), "utf8"));
-    const merkle = JSON.parse(readFileSync(path.join(cfg.corpusRoot, row.folder, "merkle.json"), "utf8"));
+    const documentPath = validatedIngestion(cfg.corpusRoot, sourceId);
+    const document = JSON.parse(readFileSync(path.join(documentPath, "document.json"), "utf8"));
+    const merkle = JSON.parse(readFileSync(path.join(documentPath, "merkle.json"), "utf8"));
     const selected = analysisNodeList(document, sourceId);
     if (selected.length === 0 || !merkle?.root || !Array.isArray(merkle?.levels)) {
       throw new AnalysisError("unverified_source", `Missing or ambiguous corpus evidence: ${sourceId}`);
@@ -360,11 +356,11 @@ async function scope(
       source_id: sourceId,
       merkle_root: merkle.root,
       snapshot_sha256: digest(selected),
-      csl: JSON.parse(row.csl_json),
+      csl: JSON.parse(readFileSync(path.join(documentPath, "csl.json"), "utf8")),
     });
   }
-  if (nodes.length > 5000 || nodes.reduce((sum, node) => sum + node.text.length, 0) > 2_000_000) {
-    throw new AnalysisError("analysis_too_large", "Narrow source selection to 5000 nodes and 2 million characters per run.");
+  if (nodes.length > 6000 || nodes.reduce((sum, node) => sum + node.text.length, 0) > 2_000_000) {
+    throw new AnalysisError("analysis_too_large", "Narrow source selection to 6000 nodes and 2 million characters per run.");
   }
   return { nodes, sources };
 }

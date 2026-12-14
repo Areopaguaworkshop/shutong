@@ -198,6 +198,10 @@
       "properties": {
         "paper_id": {
           "type": "string"
+        },
+        "section_claim_ids": {
+          "items": { "type": "string" },
+          "type": "array"
         }
       },
       "type": "object"
@@ -956,5 +960,280 @@
       "type": "object"
     },
     "name": "shutong_analysis"
+  },
+  {
+    "name": "shutong_note",
+    "description": "Manage paper-scoped evidence notes.",
+    "inputSchema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "action": {
+              "const": "add"
+            },
+            "source_id": {
+              "type": "string"
+            },
+            "locator": {
+              "type": "string"
+            },
+            "claim": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "confidence": {
+              "enum": [
+                "known",
+                "probable",
+                "speculative"
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "note_id": {
+              "type": "string"
+            },
+            "analysis_id": {
+              "type": "string"
+            },
+            "query": {
+              "type": "string"
+            },
+            "context": {
+              "type": "integer"
+            },
+            "paper_id": {
+              "type": "string"
+            },
+            "report_id": {
+              "type": "string"
+            },
+            "verifier_report_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "paper_id",
+            "source_id",
+            "locator",
+            "claim",
+            "evidence",
+            "confidence",
+            "tags"
+          ]
+        },
+        {
+          "properties": {
+            "action": {
+              "const": "search"
+            },
+            "source_id": {
+              "type": "string"
+            },
+            "locator": {
+              "type": "string"
+            },
+            "claim": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "confidence": {
+              "enum": [
+                "known",
+                "probable",
+                "speculative"
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "note_id": {
+              "type": "string"
+            },
+            "analysis_id": {
+              "type": "string"
+            },
+            "query": {
+              "type": "string"
+            },
+            "context": {
+              "type": "integer"
+            },
+            "paper_id": {
+              "type": "string"
+            },
+            "report_id": {
+              "type": "string"
+            },
+            "verifier_report_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "paper_id",
+            "query"
+          ]
+        },
+        {
+          "properties": {
+            "action": {
+              "const": "verify"
+            },
+            "source_id": {
+              "type": "string"
+            },
+            "locator": {
+              "type": "string"
+            },
+            "claim": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "confidence": {
+              "enum": [
+                "known",
+                "probable",
+                "speculative"
+              ]
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "note_id": {
+              "type": "string"
+            },
+            "analysis_id": {
+              "type": "string"
+            },
+            "query": {
+              "type": "string"
+            },
+            "context": {
+              "type": "integer"
+            },
+            "paper_id": {
+              "type": "string"
+            },
+            "report_id": {
+              "type": "string"
+            },
+            "verifier_report_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "paper_id",
+            "note_id"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "shutong_claim",
+    "description": "Manage paper-scoped evidence claims.",
+    "inputSchema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "action": {
+              "const": "add"
+            },
+            "text": {
+              "type": "string"
+            },
+            "claim_id": {
+              "type": "string"
+            },
+            "note_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "paper_id": {
+              "type": "string"
+            },
+            "report_id": {
+              "type": "string"
+            },
+            "verifier_report_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "paper_id",
+            "text",
+            "note_ids"
+          ]
+        },
+        {
+          "properties": {
+            "action": {
+              "const": "verify"
+            },
+            "text": {
+              "type": "string"
+            },
+            "claim_id": {
+              "type": "string"
+            },
+            "note_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "paper_id": {
+              "type": "string"
+            },
+            "report_id": {
+              "type": "string"
+            },
+            "verifier_report_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "paper_id",
+            "claim_id"
+          ]
+        }
+      ]
+    }
   }
 ]
