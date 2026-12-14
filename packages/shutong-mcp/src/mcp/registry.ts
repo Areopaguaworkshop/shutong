@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fromJsonSchema, McpServer, type JsonSchemaType } from "@modelcontextprotocol/server";
 import { handleCitation } from "../tools/citation.ts";
+import { handleNote } from "../tools/note.ts";
+import { handleClaim } from "../tools/claim.ts";
 import { handleAnalysis } from "../tools/analysis.ts";
 import { handleBibliography } from "../tools/bibliography.ts";
 import { handleBibliographyGroup } from "../tools/bibliography-writes.ts";
@@ -58,6 +60,8 @@ export const IMPLEMENTED_TOOLS = new Set([
   "shutong_paper_use",
   "shutong_state_record_session",
   "shutong_paper_export_docx",
+  "shutong_note",
+  "shutong_claim",
   "shutong_analysis",
   "shutong_ingest",
 ]);
@@ -113,6 +117,10 @@ async function dispatch(name: string, args: Record<string, unknown>): Promise<un
       return handleStateRecordSession(args);
     case "shutong_paper_export_docx":
       return handleExportDocx(args);
+    case "shutong_note":
+      return handleNote(args);
+    case "shutong_claim":
+      return handleClaim(args);
     case "shutong_analysis":
       return handleAnalysis(args as Record<string, any>);
     case "shutong_ingest":

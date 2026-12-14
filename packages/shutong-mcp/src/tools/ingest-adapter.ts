@@ -70,7 +70,7 @@ function existingIngestion(source: string): Record<string, unknown> | null {
   const cfg = runtimeConfig();
   let sourcePath: string;
   try {
-    sourcePath = path.resolve(source);
+    sourcePath = /^https?:\/\//i.test(source) ? source : path.resolve(source);
   } catch {
     return null;
   }
@@ -81,7 +81,9 @@ function existingIngestion(source: string): Record<string, unknown> | null {
     if (!output) continue;
     const document = output?.sub_pipeline_outputs?.document_json ?? {};
     const recorded = document?.metadata?.source_path;
-    if (typeof recorded !== "string" || path.resolve(recorded) !== sourcePath) continue;
+    if (typeof recorded !== "string") continue;
+    const recordedKey = /^https?:\/\//i.test(recorded) ? recorded : path.resolve(recorded);
+    if (recordedKey !== sourcePath) continue;
     const csl = output?.standardized_csl_json ?? {};
     return {
       status: "ok",
@@ -105,6 +107,19 @@ function nodeCount(document: Record<string, any>): number {
     }
   }
   return count;
+}
+
+function extractJson(text: string): Record<string, any> | null {
+  const lines = text.split("\n");
+  for (let index = lines.length - 1; index >= 0; index -= 1) {
+    if (!lines[index].trim().startsWith("{")) continue;
+    try {
+      return JSON.parse(lines.slice(index).join("\n"));
+    } catch {
+      // Keep scanning upward; progress output may contain brace-like text.
+    }
+  }
+  return null;
 }
 
 function runCiteindex(args: IngestArgs): Promise<{ stdout: string; stderr: string; code: number | null; error?: Error }> {
@@ -161,10 +176,8 @@ export async function handleIngest(args: IngestArgs): Promise<Record<string, unk
     return payload;
   }
 
-  let output: Record<string, any>;
-  try {
-    output = JSON.parse(result.stdout.trim().split("\n").filter(Boolean).pop() ?? "{}");
-  } catch {
+  const output = extractJson(result.stdout);
+  if (!output) {
     const payload = { status: "error", error_code: "invalid_ingestion_output", message: result.stdout.slice(0, 500) };
     writeIngestionStatus(payload);
     return payload;

@@ -193,3 +193,39 @@ to a JSON array of queries with `language`, optional `intent`, and
 expected `span`. Run `npm run bench` with `SHUTONG_CORPUS` set to the
 judged corpus. The report includes recall and nDCG at ten, latency,
 and exact span matches for each query.
+### Compare retrieval revisions
+
+Run `node packages/shutong-mcp/scripts/retrieval-trial.ts policy.json` from the
+repository root. The policy supplies clean checkout paths in `baseline` and
+`candidate`, and paths to `corpus`, `judgments`, `heldOut`, and the JSONL
+`ledger`. Install dependencies in both checkouts. Use the same evaluation
+fixture format as the search benchmark. Set `target` to `recall_at_10`,
+`ndcg_at_10`, or `matchingSpans`. Set `maxLatencyMs` per query and
+`maxTrials` per series. Run trials serially against a fixed evaluation corpus.
+A keep decision requires an improvement on at least one development query,
+no target or exact span loss on any query, and compliance with the latency
+budget on both fixtures. Assign separate queries to the two fixtures before
+running a series.
+
+### Save and resume section work
+
+Run `node packages/shutong-mcp/scripts/section.ts PAPER SECTION` from the
+repository root with the usual corpus configuration. Supply a JSON file as the
+third argument to save a revision. For example:
+
+```json
+{
+  "base_revision": 0,
+  "question": "How do the two editions differ here?",
+  "claim_ids": [],
+  "contrary_claim_ids": [],
+  "analysis_ids": [],
+  "gaps": ["Locate a corresponding passage in the second edition."]
+}
+```
+
+Use the returned revision as the next `base_revision`. A read returns the
+latest saved record and reruns the audit against current evidence. To save a
+scholar-requested draft, supply `draft_requested: true`, `sentences` as
+objects with `text` and `claim_ids`, and `review` as a list of findings from
+the host's source review. Draft writes require a passing section audit.

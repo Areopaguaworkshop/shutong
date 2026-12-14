@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
-import { searchPassages } from "../tools/passage-search.ts";
 import path from "node:path";
-import { SearchIndex } from "./index.ts";
+import { pathToFileURL } from "node:url";
+
+const target = process.env.SHUTONG_BENCH_TARGET ?? import.meta.dirname;
+const { SearchIndex }: typeof import("./index.ts") =
+  await import(pathToFileURL(path.join(target, "index.ts")).href);
+const { searchPassages }: typeof import("../tools/passage-search.ts") =
+  await import(pathToFileURL(path.resolve(target, "../tools/passage-search.ts")).href);
 
 const corpus = path.resolve(
   process.env.SHUTONG_CORPUS ?? path.join(import.meta.dirname, "../../../../corpus"),
