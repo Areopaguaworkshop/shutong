@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, writeFileSync } from "fs"
 import path from "path"
-import { discoverConfig, projectConfigPath, writeProjectConfig } from "../engine/config"
+import { projectConfigPath, writeProjectConfig } from "../engine/config"
 import { detectHosts, type Host } from "./hosts"
 import { renderHostArtifacts } from "./renderer"
 
@@ -119,8 +119,7 @@ export function initProject(root = process.cwd(), force = false, host?: Host): I
     }, root)
     written.push(projectConfigPath(root))
   }
-  const config = discoverConfig(root)
-  for (const target of selected) written.push(...renderHostArtifacts(target, root, config.python_bin, force))
+  for (const target of selected) written.push(...renderHostArtifacts(target, root, force))
 
   return { written, warnings }
 }

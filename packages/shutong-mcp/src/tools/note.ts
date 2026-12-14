@@ -3,7 +3,7 @@ import path from "node:path";
 import { parseNote, loadVerifierReport, checkNoteAnalysis } from "./audit.ts";
 import { nextId } from "./ids.ts";
 import { paperDir, readPaper, sourcePaper } from "./paper-store.ts";
-import { serializeNote } from "./python.ts";
+import { serializeNote } from "./note-yaml.ts";
 
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const CONFIDENCE = new Set(["known", "probable", "speculative"]);

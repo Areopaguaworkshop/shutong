@@ -30,4 +30,5 @@ The gate exits non-zero if any criterion fails.
   and are not part of the pass criteria.
 - Analysis uses JavaScript UTF-16 offsets; astral Han spans can differ from the
   Python implementation.
-- Note frontmatter uses a PyYAML shim for byte-identical note digests.
+- Note frontmatter uses a TypeScript PyYAML-compatible emitter for
+  byte-identical note digests.

@@ -3,41 +3,19 @@ import path from "path"
 import * as smolToml from "smol-toml"
 import type { ShutongConfig, LlmConfig, PluginsConfig, MemoryConfig } from "../shared/types"
 import {
-  DEFAULT_BACKEND_MODULE,
   DEFAULT_CORPUS_ROOT,
   DEFAULT_LIBRARY_ROOT,
-  DEFAULT_PYTHON_BIN,
   DEFAULT_LLM_MODEL,
   DEFAULT_TEMPERATURE,
   DEFAULT_MAX_TOKENS,
   DEFAULT_MEMORY_BACKEND,
 } from "../shared/constants"
 
-/** Root of the per-user Shutong data directory (the setup venv lives here). */
-export function setupDataRoot(): string {
-  return path.join(process.env.XDG_DATA_HOME ?? path.join(process.env.HOME ?? "/tmp", ".local", "share"), "shutong")
-}
-
-/** Python interpreter created by `shutong setup`, whether or not it exists yet. */
-export function setupVenvPython(): string {
-  return path.join(setupDataRoot(), "venv", "bin", "python")
-}
-
-function inferDefaultPythonBin(): string {
-  const setupVenv = setupVenvPython()
-  if (existsSync(setupVenv)) return setupVenv
-  const localVenv = path.resolve(import.meta.dir, "../../../packages/shutong-backend/.venv/bin/python")
-  if (existsSync(localVenv)) return localVenv
-  return DEFAULT_PYTHON_BIN
-}
-
 function createDefaultConfig(): ShutongConfig {
   return {
     corpus_root: DEFAULT_CORPUS_ROOT,
     library_root: DEFAULT_LIBRARY_ROOT,
     glossary_dir: ".shutong/glossary",
-    python_bin: inferDefaultPythonBin(),
-    backend_module: DEFAULT_BACKEND_MODULE,
     llm: {
       provider: "ollama",
       model: DEFAULT_LLM_MODEL,
@@ -55,8 +33,6 @@ function parseExplicitConfigToml(parsed: any): Partial<ShutongConfig> {
   if (parsed.project?.corpus_root !== undefined || parsed.corpus_root !== undefined) config.corpus_root = parsed.project?.corpus_root ?? parsed.corpus_root
   if (parsed.project?.library_root !== undefined || parsed.library_root !== undefined) config.library_root = parsed.project?.library_root ?? parsed.library_root
   if (parsed.scholar?.glossary_dir !== undefined || parsed.glossary_dir !== undefined) config.glossary_dir = parsed.scholar?.glossary_dir ?? parsed.glossary_dir
-  if (parsed.backend?.python !== undefined || parsed.python_bin !== undefined) config.python_bin = parsed.backend?.python ?? parsed.python_bin
-  if (parsed.backend?.module !== undefined || parsed.backend_module !== undefined) config.backend_module = parsed.backend?.module ?? parsed.backend_module
 
   const llm: Partial<LlmConfig> = {}
   const provider = parsed.model?.provider ?? parsed.llm?.provider
@@ -102,11 +78,6 @@ function serializeConfig(config: Partial<ShutongConfig>): string {
   if (config.library_root !== undefined) project.library_root = config.library_root
   if (Object.keys(project).length > 0) output.project = project
 
-  const backend: Record<string, string> = {}
-  if (config.python_bin !== undefined) backend.python = config.python_bin
-  if (config.backend_module !== undefined) backend.module = config.backend_module
-  if (Object.keys(backend).length > 0) output.backend = backend
-
   const model: Record<string, unknown> = {}
   if (config.llm?.provider !== undefined) model.provider = config.llm.provider
   if (config.llm?.model !== undefined) model.name = config.llm.model
@@ -128,15 +99,11 @@ function serializeConfig(config: Partial<ShutongConfig>): string {
 export function resolveConfigPaths(config: ShutongConfig, configPath: string): ShutongConfig {
   const configDir = path.dirname(path.resolve(configPath))
   const root = path.basename(configDir) === ".shutong" ? path.dirname(configDir) : configDir
-  const pythonBin = config.python_bin.includes(path.sep)
-    ? path.resolve(root, config.python_bin)
-    : config.python_bin
   return {
     ...config,
     corpus_root: path.resolve(root, config.corpus_root),
     library_root: path.resolve(root, config.library_root),
     glossary_dir: path.resolve(root, config.glossary_dir),
-    python_bin: pythonBin,
   }
 }
 
@@ -190,7 +157,7 @@ function overlayExplicit(base: ShutongConfig, explicit: Partial<ShutongConfig>, 
     plugins: { ...base.plugins },
     memory: { ...base.memory },
   }
-  for (const key of ["corpus_root", "library_root", "glossary_dir", "python_bin", "backend_module"] as const) {
+  for (const key of ["corpus_root", "library_root", "glossary_dir"] as const) {
     if (explicit[key] !== undefined) next[key] = resolved[key]
   }
   next.llm = { ...base.llm, ...(explicit.llm ?? {}) }

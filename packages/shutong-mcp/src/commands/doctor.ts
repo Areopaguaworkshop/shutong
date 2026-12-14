@@ -52,14 +52,6 @@ export async function runDoctor(): Promise<{ ok: boolean; checks: Check[] }> {
       "citeindex CLI",
     ),
   );
-  checks.push(
-    commandCheck(
-      process.env.SHUTONG_PYTHON ?? "python3",
-      ["-c", "import yaml; print(yaml.__version__)"],
-      "PyYAML (note frontmatter)",
-    ),
-  );
-
   checks.push({
     name: "Corpus root",
     ok: existsSync(cfg.corpusRoot),

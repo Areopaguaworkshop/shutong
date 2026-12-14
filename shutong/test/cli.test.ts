@@ -1,12 +1,10 @@
 import { test, expect } from "bun:test"
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, rmSync, existsSync, readFileSync, writeFileSync } from "fs"
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, existsSync, readFileSync, writeFileSync } from "fs"
 import path from "path"
 import os from "os"
 import { initProject } from "../src/cli/init"
 import { renderHostArtifacts } from "../src/cli/renderer"
 import { addPaperSource, auditPaper, createPaper, paperStatus, usePaper } from "../src/cli/papers"
-import { discoverConfig, loadConfig, setupVenvPython, userConfigPath } from "../src/engine/config"
-import { setupBackend } from "../src/cli/setup"
 
 const tmpDir = path.join(os.tmpdir(), "shutong-cli-test")
 const packagedSkills = path.resolve(import.meta.dir, "../skills")
@@ -19,18 +17,12 @@ function skillRootFor(host: string) {
   return ".agents/skills"
 }
 
-function writePythonStub(file: string) {
-  mkdirSync(path.dirname(file), { recursive: true })
-  writeFileSync(file, "#!/bin/sh\nexit 0\n")
-  chmodSync(file, 0o755)
-}
-
 test("all hosts receive the packaged canonical skills and preserve user files", () => {
   const root = mkdtempSync(path.join(os.tmpdir(), "shutong-analysis-hosts-"))
   try {
     for (const host of ["codex", "claude", "opencode", "pi", "hermes"] as const) {
       const project = path.join(root, host)
-      renderHostArtifacts(host, project, "python3")
+      renderHostArtifacts(host, project)
       const skillRoot = skillRootFor(host)
       for (const name of readdirSync(packagedSkills)) {
         const actual = readFileSync(path.join(project, skillRoot, name, "SKILL.md"), "utf8")
@@ -50,7 +42,7 @@ test("all hosts receive the packaged canonical skills and preserve user files", 
       expect(existsSync(path.join(project, ".claude/agents"))).toBe(false)
       const custom = path.join(project, skillRoot, "noter/SKILL.md")
       writeFileSync(custom, "Scholar-customized instructions")
-      renderHostArtifacts(host, project, "python3")
+      renderHostArtifacts(host, project)
       expect(readFileSync(custom, "utf8")).toBe("Scholar-customized instructions")
     }
   } finally {
@@ -60,7 +52,7 @@ test("all hosts receive the packaged canonical skills and preserve user files", 
 
 test("packaged role skills match the canonical .agents skill text", () => {
   const canonicalRoot = path.resolve(import.meta.dir, "../../.agents/skills")
-  for (const name of ["explore-bibliography", "ingest-source", "noter", "verify-bibliography", "workspace-planner"]) {
+  for (const name of ["cite-research", "explore-bibliography", "ingest-source", "noter", "verify-bibliography", "workspace-planner"]) {
     expect(readFileSync(path.join(packagedSkills, name, "SKILL.md"), "utf8")).toBe(readFileSync(path.join(canonicalRoot, name, "SKILL.md"), "utf8"))
   }
   // verify-corpus is intentionally corrected to the published `mode` contract.
@@ -99,14 +91,38 @@ test("initProject updates an existing OpenCode JSONC config and preserves commen
   rmSync(tmpDir, { recursive: true, force: true })
 })
 
-test("initProject uses the published npm launcher for MCP", () => {
+test("initProject uses the TypeScript MCP launcher", () => {
   mkdirSync(path.join(tmpDir, ".opencode"), { recursive: true })
   mkdirSync(path.join(tmpDir, ".shutong"), { recursive: true })
   writeFileSync(path.join(tmpDir, ".shutong", "config.toml"), "[backend]\npython = \"/opt/shutong/bin/python\"\n")
   initProject(tmpDir, false, "opencode")
   const shutong = JSON.parse(readFileSync(path.join(tmpDir, "opencode.json"), "utf8")).mcp.servers.shutong
-  expect(shutong.command).toEqual(["npx", "-y", "@ephremyuan/shutong@0.2.0"])
+  expect(shutong.command).toEqual(["shutong-mcp"])
   rmSync(tmpDir, { recursive: true, force: true })
+})
+
+test("initProject migrates a Python Codex entry and preserves its environment", () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "shutong-codex-cutover-"))
+  try {
+    mkdirSync(path.join(root, ".codex"))
+    const file = path.join(root, ".codex", "config.toml")
+    writeFileSync(file, [
+      "[mcp_servers.shutong]",
+      'command = "/opt/shutong/bin/python"',
+      'args = ["-m", "shutong_backend.mcp_server"]',
+      "startup_timeout_sec = 90",
+      "[mcp_servers.shutong.env]",
+      'SHUTONG_CORPUS_ROOT = "/custom/corpus"',
+    ].join("\n"))
+    initProject(root, false, "codex")
+    const config = readFileSync(file, "utf8")
+    expect(config).toContain('command = "shutong-mcp"')
+    expect(config).toContain("args = []")
+    expect(config).toContain("startup_timeout_sec = 90")
+    expect(config).toContain('SHUTONG_CORPUS_ROOT = "/custom/corpus"')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 test("initProject creates all six host integrations", () => {
@@ -132,8 +148,8 @@ test("initProject creates all six host integrations", () => {
     if (host === "claude") expect(existsSync(path.join(root, "CLAUDE.md"))).toBe(true)
     if (host === "pi" || host === "omp") {
       const hostMcp = JSON.parse(readFileSync(path.join(root, `.${host}`, "agent", "mcp.json"), "utf8"))
-      expect(hostMcp.mcpServers.shutong.command).toBe("npx")
-      expect(hostMcp.mcpServers.shutong.args).toEqual(["-y", "@ephremyuan/shutong@0.2.0"])
+      expect(hostMcp.mcpServers.shutong.command).toBe("shutong-mcp")
+      expect(hostMcp.mcpServers.shutong.args).toEqual([])
     }
   }
   rmSync(tmpDir, { recursive: true, force: true })
@@ -153,93 +169,6 @@ test("initProject lists a warning and exits when no host is detected", () => {
   expect(result.warnings[0]).toContain("No supported agent hosts")
   expect(existsSync(path.join(tmpDir, "corpus"))).toBe(false)
   rmSync(tmpDir, { recursive: true, force: true })
-})
-
-test("fresh init uses the setup interpreter persisted in user config", () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "shutong-init-setup-"))
-  const previousConfigHome = process.env.XDG_CONFIG_HOME
-  const previousDataHome = process.env.XDG_DATA_HOME
-  try {
-    process.env.XDG_CONFIG_HOME = path.join(root, "config")
-    process.env.XDG_DATA_HOME = path.join(root, "data")
-    const python = path.join(root, "data", "shutong", "venv", "bin", "python")
-    writePythonStub(python)
-    mkdirSync(path.dirname(userConfigPath()), { recursive: true })
-    writeFileSync(userConfigPath(), `[backend]\npython = "${python}"\n`)
-    const project = path.join(root, "project")
-    initProject(project, false, "opencode")
-    const config = JSON.parse(readFileSync(path.join(project, "opencode.json"), "utf8"))
-    expect(config.mcp.servers.shutong.command).toEqual(["npx", "-y", "@ephremyuan/shutong@0.2.0"])
-    // A project scaffold must not persist the inferred default and shadow user config.
-    expect(readFileSync(path.join(project, ".shutong", "config.toml"), "utf8")).not.toContain("[backend]")
-  } finally {
-    if (previousConfigHome === undefined) delete process.env.XDG_CONFIG_HOME
-    else process.env.XDG_CONFIG_HOME = previousConfigHome
-    if (previousDataHome === undefined) delete process.env.XDG_DATA_HOME
-    else process.env.XDG_DATA_HOME = previousDataHome
-    rmSync(root, { recursive: true, force: true })
-  }
-})
-
-test("absent defaults do not shadow an explicit user interpreter", () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "shutong-discover-"))
-  const previousConfigHome = process.env.XDG_CONFIG_HOME
-  try {
-    process.env.XDG_CONFIG_HOME = path.join(root, "config")
-    const python = path.join(root, "user-venv", "bin", "python")
-    mkdirSync(path.dirname(userConfigPath()), { recursive: true })
-    writeFileSync(userConfigPath(), `[backend]\npython = "${python}"\n`)
-    const project = path.join(root, "project")
-    mkdirSync(path.join(project, ".shutong"), { recursive: true })
-    writeFileSync(path.join(project, ".shutong", "config.toml"), "[project]\ncorpus_root = \"corpus\"\nlibrary_root = \"library\"\n")
-    const config = loadConfig(userConfigPath())
-    expect(config.python_bin).toBe(python)
-    expect(discoverConfig(project).python_bin).toBe(python)
-  } finally {
-    if (previousConfigHome === undefined) delete process.env.XDG_CONFIG_HOME
-    else process.env.XDG_CONFIG_HOME = previousConfigHome
-    rmSync(root, { recursive: true, force: true })
-  }
-})
-
-test("setup venv interpreter is inferred when no config is present", () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "shutong-setup-infer-"))
-  const previousDataHome = process.env.XDG_DATA_HOME
-  try {
-    process.env.XDG_DATA_HOME = root
-    const python = setupVenvPython()
-    writePythonStub(python)
-    expect(loadConfig(path.join(root, "missing.toml")).python_bin).toBe(python)
-  } finally {
-    if (previousDataHome === undefined) delete process.env.XDG_DATA_HOME
-    else process.env.XDG_DATA_HOME = previousDataHome
-    rmSync(root, { recursive: true, force: true })
-  }
-})
-
-const systemPython = Bun.which("python3")
-const pythonVersion = systemPython ? new TextDecoder().decode(Bun.spawnSync([systemPython, "--version"]).stdout) : ""
-const hasPython312 = /Python 3\.(1[2-9]|[2-9]\d)/.test(pythonVersion)
-
-test.skipIf(!hasPython312)("setupBackend persists the created interpreter to user config", () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "shutong-setup-persist-"))
-  const previousConfigHome = process.env.XDG_CONFIG_HOME
-  const previousDataHome = process.env.XDG_DATA_HOME
-  try {
-    process.env.XDG_CONFIG_HOME = path.join(root, "config")
-    process.env.XDG_DATA_HOME = path.join(root, "data")
-    writePythonStub(setupVenvPython())
-    const result = setupBackend()
-    expect(result.ok).toBe(true)
-    expect(result.python).toBe(setupVenvPython())
-    expect(readFileSync(userConfigPath(), "utf8")).toContain(setupVenvPython())
-  } finally {
-    if (previousConfigHome === undefined) delete process.env.XDG_CONFIG_HOME
-    else process.env.XDG_CONFIG_HOME = previousConfigHome
-    if (previousDataHome === undefined) delete process.env.XDG_DATA_HOME
-    else process.env.XDG_DATA_HOME = previousDataHome
-    rmSync(root, { recursive: true, force: true })
-  }
 })
 
 test("paper workspace keeps source membership and audits roles", () => {

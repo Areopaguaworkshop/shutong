@@ -7,7 +7,7 @@ node dist/index.js doctor
 ```
 
 All checks must pass: Node ≥24, `citeindex` on PATH (or `SHUTONG_CITEINDEX_BIN`),
-PyYAML, corpus root, built index, LLM endpoint and host configs.
+corpus root, built index, LLM endpoint and host configs.
 
 ## Install one host
 
@@ -48,13 +48,9 @@ node dist/index.js rollback
 Restores every backup recorded in `~/.shutong/mcp-install.json`; configs created
 by the installer are removed. `rollback --dry-run` only reports.
 
-The Python MCP server remains available as a manual fallback:
-
-```toml
-[mcp_servers.shutong_python]
-command = "python3"
-args = ["-m", "shutong_backend.mcp_server"]
-```
+If a restored configuration points to the retired Shutong Python package,
+replace the Shutong command with `shutong-mcp` and clear the Python module
+arguments. Preserve the project's corpus settings and approval rules.
 
 ## Publish
 

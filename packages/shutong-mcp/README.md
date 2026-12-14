@@ -1,9 +1,9 @@
 # @ephremyuan/shutong
 
-TypeScript MCP server for Shutong: 24 tools for a local, citation-verified
+TypeScript MCP server for Shutong: 26 tools for a local, citation-verified
 scholarly corpus, backed by SQLite FTS5 and citeindex artifacts.
 
-`citeindex` remains the only Python dependency, and only for ingestion.
+Source intake calls the CiteIndex CLI. Note frontmatter is written in TypeScript with PyYAML-compatible bytes, so existing note digests stay identical.
 
 ## Install
 
@@ -21,7 +21,6 @@ Requirements:
 
 - Node.js ≥24
 - `citeindex` on PATH (or `SHUTONG_CITEINDEX_BIN`)
-- PyYAML (used for byte-compatible note frontmatter)
 - an LLM endpoint for local PDF metadata extraction (`SHUTONG_LLM_MODEL`)
 
 ## Host setup
@@ -60,6 +59,7 @@ See [CUTOVER.md](CUTOVER.md) for the host sequence.
 | Text analysis | `shutong_analysis` |
 | Workspace | `shutong_workspace` |
 | Outreach | `shutong_outreach`, `shutong_verifier_report` |
+| Evidence | `shutong_note`, `shutong_claim` |
 | Ingest | `shutong_ingest`, `shutong_ingest_status`, `shutong_delete_document` |
 
 `citation.render` is a TS-native Chicago author-date formatter, not citeproc-js.
@@ -97,7 +97,7 @@ npm run quality
 |---|---|
 | Chinese hit@10 | 20/20 |
 | English p50 Jaccard@10 vs Python BM25 | 0.818 |
-| Tool registration | 24/24 |
+| Tool registration | 26/26 |
 | Merkle roots | 280/280 |
 | Jieba/Intl token overlap | 0.913 |
 
@@ -114,7 +114,7 @@ status of the Chinese labels.
 | `SHUTONG_SKIP_INDEX=1` | open an existing index without rebuilding |
 | `SHUTONG_CITEINDEX_BIN` | override the citeindex CLI |
 | `SHUTONG_LLM_MODEL` | provider-qualified model passed to ingest |
-| `SHUTONG_PYTHON` | Python used for note frontmatter serialization |
+| `SHUTONG_RETRIEVAL_PYTHON` | Python used for the optional `retrieve.py` worker (default `python3`) |
 
 ## Development
 
@@ -135,7 +135,8 @@ npm pack --dry-run
 - Custom bibliography adapters (catalogue, OAI-PMH, publisher) are deferred.
 - `@node-rs/jieba` is comparison-only; production uses `Intl.Segmenter`.
 - Analysis uses JavaScript UTF-16 offsets; astral Han spans may differ from Python.
-- Note frontmatter uses PyYAML for byte-identical digests.
+- Note frontmatter reproduces PyYAML output in TypeScript for byte-identical digests.
+  Floats are best-effort; note metadata does not use them.
 
 ## Changelog
 
@@ -180,8 +181,6 @@ methods in `warnings`. A Passim match identifies overlapping wording for review.
   interpreter, `SHUTONG_BGE_MODEL` to a local BGE-M3 model directory, and
   `SHUTONG_BGE_REVISION` to the installed model revision. First use embeds
   uncached passages in batches and persists vectors in `embedding-cache.sqlite`.
-- For the Python server, install the TypeScript package on the same machine.
-  Set `SHUTONG_MCP_BIN` if `shutong-mcp` is outside the Python server's PATH.
 
 Search results can be cited directly. To export a draft, supply its Markdown
 and `draft_requested: true` to `shutong_paper_export_docx`. Existing note and
@@ -193,6 +192,7 @@ to a JSON array of queries with `language`, optional `intent`, and
 expected `span`. Run `npm run bench` with `SHUTONG_CORPUS` set to the
 judged corpus. The report includes recall and nDCG at ten, latency,
 and exact span matches for each query.
+
 ### Compare retrieval revisions
 
 Run `node packages/shutong-mcp/scripts/retrieval-trial.ts policy.json` from the

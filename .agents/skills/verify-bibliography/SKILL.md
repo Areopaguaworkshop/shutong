@@ -22,9 +22,9 @@ Record `pass`, `fail`, or `uncertain` with the evidence inspected, the defect, a
 
 ## Evidence gate
 
-Verify only what exists and can be inspected: bibliography entries, ingest receipts with Merkle root and node count, locators, notes, claims, and drafts (`packages/shutong-backend/shutong_backend/tools/verify.py:43-124`).
+Verify only what exists and can be inspected: bibliography entries, ingest receipts with Merkle root and node count, locators, notes, claims, and drafts (`packages/shutong-mcp/src/tools/verify.ts:49`).
 
-Note verification requires a real verifier report or source-check reference, never a bare assertion (`papers.py:385-389`). Claim verification requires the same (`papers.py:421-433`). The export gate demands an approved bibliography, at least one ingested source, at least one verified note, and at least one verified claim (`papers.py:537-566`). Analysis-backed notes must carry a current passing review (`papers.py:553-558`).
+Note verification requires a real verifier report or source-check reference, never a bare assertion (`packages/shutong-mcp/src/tools/note.ts:129`). Claim verification requires the same (`packages/shutong-mcp/src/tools/claim.ts:85`). The export gate demands an approved bibliography, at least one ingested source, at least one verified note, and at least one verified claim (`packages/shutong-mcp/src/tools/audit.ts:262`). Analysis-backed notes must carry a current passing review (`packages/shutong-mcp/src/tools/audit.ts:69`).
 
 The backend enforces this, not the prompt: `shutong_verify` recomputes Merkle proofs from stored leaves, and the audit gate refuses to report `ok` while any stage is missing.
 

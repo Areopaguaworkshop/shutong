@@ -23,7 +23,7 @@ For translated passages, keep each direct quotation in the original language and
 
 ## Evidence gate
 
-A note requires an approved, ingested paper source: `add_note` raises `source_not_ingested` otherwise (`papers.py:299`). Mark a note verified only with real evidence inspected — a verifier report or source-check reference is mandatory (`papers.py:377-389`). A claim requires one or more verified note IDs, and each must contain `verified: true` (`papers.py:399-418`). Analysis-backed notes also need a current passing analysis review at audit time (`papers.py:553-558`).
+A note requires an approved, ingested paper source: `add_note` raises `source_not_ingested` otherwise (`packages/shutong-mcp/src/tools/note.ts:59`). Mark a note verified only with real evidence inspected — a verifier report or source-check reference is mandatory (`packages/shutong-mcp/src/tools/note.ts:129`). A claim requires one or more verified note IDs, and each must contain `verified: true` (`packages/shutong-mcp/src/tools/claim.ts:41`). Analysis-backed notes also need a current passing analysis review at audit time (`packages/shutong-mcp/src/tools/audit.ts:69`).
 
 The backend enforces this, not the prompt: none of these steps can be skipped by asserting a status in a message.
 

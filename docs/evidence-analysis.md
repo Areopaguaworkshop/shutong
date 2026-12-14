@@ -1,6 +1,6 @@
 # Evidence analysis workflow
 
-Shutong keeps the existing agents and adds four skills. The main agent coordinates work and writes requested reports or short cited paragraphs from verified evidence. This feature does not establish autonomous whole-paper quality. Implementation: `shutong/src/cli/renderer.ts`, `packages/shutong-backend/shutong_backend/analysis.py` and `papers.py`.
+Shutong keeps the existing agents and adds four skills. The main agent coordinates work and writes requested reports or short cited paragraphs from verified evidence. This feature does not establish autonomous whole-paper quality. Implementation: `shutong/src/cli/renderer.ts`, `packages/shutong-mcp/src/tools/analysis.ts` and `packages/shutong-mcp/src/tools/audit.ts`.
 
 | Responsibility | Owner | Skill / artifact |
 |---|---|---|
