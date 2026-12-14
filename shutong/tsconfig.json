@@ -3,7 +3,7 @@
   "extends": "@tsconfig/bun/tsconfig.json",
   "compilerOptions": {
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": [],
+    "types": ["bun"],
     "noUncheckedIndexedAccess": false,
     "paths": {
       "@/*": ["./src/*"]

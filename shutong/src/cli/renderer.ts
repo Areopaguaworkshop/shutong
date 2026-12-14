@@ -17,14 +17,10 @@ function writeIfMissing(file: string, content: string, force: boolean, written: 
   written.push(file)
 }
 
-function pythonEnv() {
-  return { SHUTONG_CORPUS_ROOT: "./corpus", SHUTONG_LIBRARY_ROOT: "./library", SHUTONG_GLOSSARY_DIR: "./.shutong/glossary" }
-}
-
-const shutongNpmCommand = ["npx", "-y", "@ephremyuan/shutong@0.2.0"]
+const shutongMcpCommand = ["shutong-mcp"]
 
 function renderJsonMcp() {
-  return { command: shutongNpmCommand[0], args: shutongNpmCommand.slice(1) }
+  return { command: shutongMcpCommand[0], args: shutongMcpCommand.slice(1) }
 }
 
 /** Preserve a leading JSONC comment block (and blank lines) when rewriting a config file. */
@@ -37,8 +33,9 @@ function mergeJson(file: string, key: string, value: Record<string, unknown>, fo
   const original = existsSync(file) ? readFileSync(file, "utf8") : ""
   const current = original ? Bun.JSONC.parse(original) as Record<string, any> : {}
   current[key] ??= {}
-  if (!force && current[key].shutong) return
-  current[key].shutong = value.shutong
+  const existing = current[key].shutong
+  if (!force && existing && !existing.args?.includes("shutong_backend.mcp_server")) return
+  current[key].shutong = { ...existing, ...(value.shutong as object) }
   mkdirSync(path.dirname(file), { recursive: true })
   writeFileSync(file, `${leadingCommentBlock(original)}${JSON.stringify(current, null, 2)}\n`, "utf8")
   written.push(file)
@@ -49,20 +46,21 @@ function mergeOpenCodeMcp(file: string, server: Record<string, unknown>, force: 
   const current = original ? Bun.JSONC.parse(original) as Record<string, any> : {}
   current.mcp ??= {}
   current.mcp.servers ??= {}
-  if (!force && current.mcp.servers.shutong) return
-  current.mcp.servers.shutong = server
+  const existing = current.mcp.servers.shutong
+  if (!force && existing && !existing.command?.includes("shutong_backend.mcp_server")) return
+  current.mcp.servers.shutong = { ...existing, ...server }
   mkdirSync(path.dirname(file), { recursive: true })
   writeFileSync(file, `${leadingCommentBlock(original)}${JSON.stringify(current, null, 2)}\n`, "utf8")
   written.push(file)
 }
 
-function renderCodexMcp(pythonBin: string) {
+function renderCodexMcp() {
   const quote = (value: string) => JSON.stringify(value)
-  return `\n[mcp_servers.shutong]\ncommand = ${quote(pythonBin)}\nargs = [${quote("-m")}, ${quote("shutong_backend.mcp_server")}]\n\n[mcp_servers.shutong.env]\nSHUTONG_CORPUS_ROOT = ${quote("./corpus")}\nSHUTONG_LIBRARY_ROOT = ${quote("./library")}\nSHUTONG_GLOSSARY_DIR = ${quote("./.shutong/glossary")}\n`
+  return `\n[mcp_servers.shutong]\ncommand = ${quote(shutongMcpCommand[0])}\nargs = []\n\n[mcp_servers.shutong.env]\nSHUTONG_CORPUS_ROOT = ${quote("./corpus")}\nSHUTONG_LIBRARY_ROOT = ${quote("./library")}\nSHUTONG_GLOSSARY_DIR = ${quote("./.shutong/glossary")}\n`
 }
 
-function renderHermesInstructions(pythonBin: string) {
-  return `# Shutong MCP (local-only setup)\n\nShutong does not modify global Hermes settings. To enable this project, add the following to \`~/.hermes/config.yaml\` yourself:\n\n\`\`\`yaml\nmcp_servers:\n  shutong:\n    command: ${pythonBin}\n    args: ["-m", "shutong_backend.mcp_server"]\n    env:\n      SHUTONG_CORPUS_ROOT: ./corpus\n      SHUTONG_LIBRARY_ROOT: ./library\n      SHUTONG_GLOSSARY_DIR: ./.shutong/glossary\n\`\`\`\n`
+function renderHermesInstructions() {
+  return `# Shutong MCP (local-only setup)\n\nShutong does not modify global Hermes settings. To enable this project, add the following to \`~/.hermes/config.yaml\` yourself:\n\n\`\`\`yaml\nmcp_servers:\n  shutong:\n    command: ${shutongMcpCommand[0]}\n    args: []\n    env:\n      SHUTONG_CORPUS_ROOT: ./corpus\n      SHUTONG_LIBRARY_ROOT: ./library\n      SHUTONG_GLOSSARY_DIR: ./.shutong/glossary\n\`\`\`\n`
 }
 
 /** Canonical role skills shipped inside the npm package. */
@@ -91,7 +89,7 @@ function hostSkillRoot(host: Host): string {
   return ".agents/skills"
 }
 
-export function renderHostArtifacts(host: Host, root: string, pythonBin: string, force = false): string[] {
+export function renderHostArtifacts(host: Host, root: string, force = false): string[] {
   const written: string[] = []
   const skillRoot = hostSkillRoot(host)
   for (const [name, content] of canonicalSkills()) writeIfMissing(path.join(root, skillRoot, name, "SKILL.md"), content, force, written)
@@ -106,19 +104,31 @@ export function renderHostArtifacts(host: Host, root: string, pythonBin: string,
     const jsonc = path.join(root, "opencode.jsonc")
     mergeOpenCodeMcp(
       existsSync(jsonc) ? jsonc : path.join(root, "opencode.json"),
-      { type: "local", command: shutongNpmCommand },
+      { type: "local", command: shutongMcpCommand },
       force,
       written,
     )
   }
-  if (host === "claude") mergeJson(path.join(root, ".mcp.json"), "mcpServers", { shutong: { command: pythonBin, args: ["-m", "shutong_backend.mcp_server"], env: pythonEnv() } }, force, written)
+  if (host === "claude") mergeJson(path.join(root, ".mcp.json"), "mcpServers", { shutong: renderJsonMcp() }, force, written)
   if (host === "pi") mergeJson(path.join(root, ".pi", "agent", "mcp.json"), "mcpServers", { shutong: renderJsonMcp() }, force, written)
   if (host === "omp") mergeJson(path.join(root, ".omp", "agent", "mcp.json"), "mcpServers", { shutong: renderJsonMcp() }, force, written)
   if (host === "codex") {
     const file = path.join(root, ".codex", "config.toml")
     const current = existsSync(file) ? readFileSync(file, "utf8") : ""
-    if (!current.includes("[mcp_servers.shutong]")) { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, `${current.trimEnd()}\n\n[mcp_servers.shutong]\ncommand = "npx"\nargs = ["-y", "@ephremyuan/shutong@0.2.0"]\n`, "utf8"); written.push(file) }
+    const section = /^\[mcp_servers\.shutong\][^\n]*(?:\n(?!\[)[^\n]*)*/m
+    const existing = current.match(section)?.[0]
+    if (!existing || force || /shutong_backend\.mcp_server/.test(existing)) {
+      const migrated = existing
+        ?.replace(/^command\s*=.*$/m, 'command = "shutong-mcp"')
+        .replace(/^args\s*=.*$/m, "args = []")
+      const next = migrated
+        ? current.replace(section, migrated)
+        : current.trimEnd() + "\n\n" + renderCodexMcp().trim() + "\n"
+      mkdirSync(path.dirname(file), { recursive: true })
+      writeFileSync(file, next, "utf8")
+      written.push(file)
+    }
   }
-  if (host === "hermes") writeIfMissing(path.join(root, ".hermes", "SHUTONG-MCP.md"), renderHermesInstructions(pythonBin), force, written)
+  if (host === "hermes") writeIfMissing(path.join(root, ".hermes", "SHUTONG-MCP.md"), renderHermesInstructions(), force, written)
   return written
 }

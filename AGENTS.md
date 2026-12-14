@@ -86,8 +86,7 @@ private note, not prose. Use the translate-academic skill.
 ## Corpus Snapshot
 
 <!-- SHUTONG:CORPUS:BEGIN -->
-- Not included in the public repository. Run `shutong-backend sync` after adding
-  your own sources; the snapshot lists only document titles from your local corpus.
+- Not included in the public repository. Call `shutong_corpus` with `action: status` to inspect the local corpus.
 <!-- SHUTONG:CORPUS:END -->
 
 <!-- SHUTONG:END -->

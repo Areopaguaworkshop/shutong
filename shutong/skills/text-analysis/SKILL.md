@@ -13,6 +13,6 @@ Run with `action: run`, `paper_id`, `source_ids`, `question`, `language: en|zh` 
 - `quotation`: exact case-sensitive characters in the ingested text. Use returned source_id, node_id, page/section and start/end offsets. A mismatch requires inspection; do not quietly normalize or alter a quotation.
 - `text_reuse`: `minimum_tokens` is 4–30; finds equal NFC/casefolded token sequences across different sources, ignoring punctuation. Return both passage locations. It is not fuzzy matching, a plagiarism finding or proof of literary dependence. The older private-note overlap helper is a different operation.
 
-English uses Unicode word units; Han text uses individual characters. No stemming or Chinese word segmentation is performed. Runs stop above 50 sources, 5000 nodes, 2 million characters, or 200000 reuse windows; request a narrower source set. Report all truncation and node-boundary limitations. Never call a limited sample exhaustive.
+English uses Unicode word units; Han text uses individual characters. No stemming or Chinese word segmentation is performed. Runs stop above 50 sources, 6000 nodes, 2 million characters, or 200000 reuse windows; request a narrower source set. Report all truncation and node-boundary limitations. Never call a limited sample exhaustive.
 
 Report the inspected result with its analysis ID, source ID, exact locator and cited passage.

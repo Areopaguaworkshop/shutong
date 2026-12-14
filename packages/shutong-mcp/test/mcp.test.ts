@@ -189,10 +189,6 @@ process.stdout.write(JSON.stringify({ status: "ok", document_path: dir, standard
     SHUTONG_STORAGE_DIR: path.join(corpus, ".shutong"),
     SHUTONG_INDEX_DB: path.join(corpus, ".shutong", "search.sqlite"),
     SHUTONG_CITEINDEX_BIN: fakeCiteindex,
-    SHUTONG_PYTHON: path.resolve(
-      import.meta.dirname,
-      "../../shutong-backend/.venv/bin/python",
-    ),
   };
   const transport = new StdioClientTransport({
     command: process.execPath,
@@ -213,11 +209,13 @@ process.stdout.write(JSON.stringify({ status: "ok", document_path: dir, standard
         "shutong_bibliography_search",
         "shutong_bibliography_source_catalog",
         "shutong_citation",
+        "shutong_claim",
         "shutong_corpus",
         "shutong_delete_document",
         "shutong_ingest",
         "shutong_ingest_status",
         "shutong_memory",
+        "shutong_note",
         "shutong_outreach",
         "shutong_paper_audit",
         "shutong_paper_export_docx",
@@ -590,6 +588,32 @@ process.stdout.write(JSON.stringify({ status: "ok", document_path: dir, standard
       }),
     );
     assert.equal(passReport.status, "ok");
+
+    const note = parseContent(await client.callTool({
+      name: "shutong_note",
+      arguments: {
+        action: "add", paper_id: "write-paper", source_id: "src-a",
+        locator: "1", claim: "A fixture claim.", evidence: "Fixture source text.",
+        confidence: "known", tags: ["fixture"],
+      },
+    }));
+    assert.equal(note.status, "ok", JSON.stringify(note));
+    const noteReview = parseContent(await client.callTool({
+      name: "shutong_note",
+      arguments: {
+        action: "verify", paper_id: "write-paper", note_id: note.note_id,
+        evidence: "verifier-pass",
+      },
+    }));
+    assert.equal(noteReview.status, "ok", JSON.stringify(noteReview));
+    const claim = parseContent(await client.callTool({
+      name: "shutong_claim",
+      arguments: {
+        action: "add", paper_id: "write-paper", text: "A fixture claim.",
+        note_ids: [note.note_id],
+      },
+    }));
+    assert.equal(claim.status, "ok", JSON.stringify(claim));
 
     const exported = parseContent(
       await client.callTool({

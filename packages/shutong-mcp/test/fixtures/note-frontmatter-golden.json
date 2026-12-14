@@ -1,0 +1,294 @@
+[
+  {
+    "input": {
+      "source_id": "athanasius-de-incarnatione",
+      "locator": "p. 41",
+      "note_schema": "evidence-v1",
+      "confidence": "known",
+      "tags": [
+        "translation",
+        "zh-Hant"
+      ],
+      "verified": false
+    },
+    "expected": "source_id: athanasius-de-incarnatione\nlocator: p. 41\nnote_schema: evidence-v1\nconfidence: known\ntags:\n- translation\n- zh-Hant\nverified: false\n"
+  },
+  {
+    "input": {
+      "source_id": "a",
+      "locator": "Book III, para. 4: 'quote' here",
+      "note_schema": "evidence-v1",
+      "confidence": "probable",
+      "tags": [
+        "a: b",
+        "yes"
+      ],
+      "verified": true,
+      "verification": "note",
+      "verifier_report_id": "verifier-0001"
+    },
+    "expected": "source_id: a\nlocator: 'Book III, para. 4: ''quote'' here'\nnote_schema: evidence-v1\nconfidence: probable\ntags:\n- 'a: b'\n- 'yes'\nverified: true\nverification: note\nverifier_report_id: verifier-0001\n"
+  },
+  {
+    "input": {
+      "source_id": "a",
+      "locator": "第 12 頁",
+      "note_schema": "evidence-v1",
+      "confidence": "speculative",
+      "tags": [
+        "é"
+      ],
+      "verified": false
+    },
+    "expected": "source_id: a\nlocator: 第 12 頁\nnote_schema: evidence-v1\nconfidence: speculative\ntags:\n- é\nverified: false\n"
+  },
+  {
+    "input": {
+      "source_id": "a",
+      "locator": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "note_schema": "evidence-v1",
+      "confidence": "known",
+      "tags": [
+        "t"
+      ],
+      "verified": false
+    },
+    "expected": "source_id: a\nlocator: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nnote_schema: evidence-v1\nconfidence: known\ntags:\n- t\nverified: false\n"
+  },
+  {
+    "input": {
+      "source_id": "a",
+      "locator": "yes",
+      "note_schema": "evidence-v1",
+      "confidence": "known",
+      "tags": [
+        "t"
+      ],
+      "verified": "false"
+    },
+    "expected": "source_id: a\nlocator: 'yes'\nnote_schema: evidence-v1\nconfidence: known\ntags:\n- t\nverified: 'false'\n"
+  },
+  {
+    "input": {
+      "locator": "a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b "
+    },
+    "expected": "locator: 'a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b a b\n  a b a b a b a b a b a b a b a b a b a b a b a b '\n"
+  },
+  {
+    "input": {
+      "locator": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+    },
+    "expected": "locator: 'word word word word word word word word word word word word word word word\n  word word word word word word word word word word word word word word word '\n"
+  },
+  {
+    "input": {
+      "locator": "a\nb"
+    },
+    "expected": "locator: 'a\n\n  b'\n"
+  },
+  {
+    "input": {
+      "locator": "a\n b"
+    },
+    "expected": "locator: \"a\\n b\"\n"
+  },
+  {
+    "input": {
+      "locator": "a\n\nb"
+    },
+    "expected": "locator: 'a\n\n\n  b'\n"
+  },
+  {
+    "input": {
+      "locator": "line one\nline two\n"
+    },
+    "expected": "locator: 'line one\n\n  line two\n\n  '\n"
+  },
+  {
+    "input": {
+      "locator": " leading"
+    },
+    "expected": "locator: ' leading'\n"
+  },
+  {
+    "input": {
+      "locator": "trailing "
+    },
+    "expected": "locator: 'trailing '\n"
+  },
+  {
+    "input": {
+      "locator": "tab\there"
+    },
+    "expected": "locator: \"tab\\there\"\n"
+  },
+  {
+    "input": {
+      "locator": "'quote'"
+    },
+    "expected": "locator: '''quote'''\n"
+  },
+  {
+    "input": {
+      "locator": "\"dq\""
+    },
+    "expected": "locator: '\"dq\"'\n"
+  },
+  {
+    "input": {
+      "locator": "a: b"
+    },
+    "expected": "locator: 'a: b'\n"
+  },
+  {
+    "input": {
+      "locator": "a:b"
+    },
+    "expected": "locator: a:b\n"
+  },
+  {
+    "input": {
+      "locator": "#hash"
+    },
+    "expected": "locator: '#hash'\n"
+  },
+  {
+    "input": {
+      "locator": "a #b"
+    },
+    "expected": "locator: 'a #b'\n"
+  },
+  {
+    "input": {
+      "locator": "- dash"
+    },
+    "expected": "locator: '- dash'\n"
+  },
+  {
+    "input": {
+      "locator": "2020-01-02"
+    },
+    "expected": "locator: '2020-01-02'\n"
+  },
+  {
+    "input": {
+      "locator": "123"
+    },
+    "expected": "locator: '123'\n"
+  },
+  {
+    "input": {
+      "locator": "1.5"
+    },
+    "expected": "locator: '1.5'\n"
+  },
+  {
+    "input": {
+      "locator": "null"
+    },
+    "expected": "locator: 'null'\n"
+  },
+  {
+    "input": {
+      "locator": "~"
+    },
+    "expected": "locator: '~'\n"
+  },
+  {
+    "input": {
+      "locator": "TRUE"
+    },
+    "expected": "locator: 'TRUE'\n"
+  },
+  {
+    "input": {
+      "locator": "0x1f"
+    },
+    "expected": "locator: '0x1f'\n"
+  },
+  {
+    "input": {
+      "locator": "1:20"
+    },
+    "expected": "locator: '1:20'\n"
+  },
+  {
+    "input": {
+      "locator": "é 中文 😀"
+    },
+    "expected": "locator: é 中文 😀\n"
+  },
+  {
+    "input": {
+      "locator": "\u0007bell"
+    },
+    "expected": "locator: \"\\abell\"\n"
+  },
+  {
+    "input": {
+      "locator": "﻿bom"
+    },
+    "expected": "locator: \"\\uFEFFbom\"\n"
+  },
+  {
+    "input": {
+      "locator": "a b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb c"
+    },
+    "expected": "locator: a b bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n  c\n"
+  },
+  {
+    "input": {
+      "tags": [
+        "a",
+        "b"
+      ],
+      "verified": true,
+      "n": null,
+      "num": 12
+    },
+    "expected": "tags:\n- a\n- b\nverified: true\nn: null\nnum: 12\n"
+  },
+  {
+    "input": {
+      "a": []
+    },
+    "expected": "a: []\n"
+  },
+  {
+    "input": {
+      "a": {}
+    },
+    "expected": "a: {}\n"
+  },
+  {
+    "input": {
+      "nested": {
+        "deeper": {
+          "x": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc "
+          ],
+          "longkey": "v: v"
+        }
+      }
+    },
+    "expected": "nested:\n  deeper:\n    x:\n    - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n    - 'bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc\n      bc bc bc bc bc bc bc bc bc bc bc bc bc bc bc '\n    longkey: 'v: v'\n"
+  },
+  {
+    "input": {
+      "kjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkj": 1,
+      "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk": 2,
+      "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk": 3,
+      "": 4,
+      "yes": 5,
+      "a: b": 6,
+      "中": 7,
+      "😀k": 8
+    },
+    "expected": "? kjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkjkj\n: 1\nkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: 2\n? kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\n: 3\n? ''\n: 4\n'yes': 5\n'a: b': 6\n中: 7\n😀k: 8\n"
+  },
+  {
+    "input": {},
+    "expected": "{}\n"
+  }
+]

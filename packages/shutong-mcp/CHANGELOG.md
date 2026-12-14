@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.4 — 2026-12-14
+
+### Changed
+
+- The former Python backend package is removed from the repository. The
+  TypeScript MCP server is the only MCP runtime; `scripts/retrieve.py` remains
+  for optional Passim and BGE-M3 retrieval, and the `citeindex` CLI handles
+  source intake.
+- Note frontmatter is now serialized in TypeScript with PyYAML-compatible
+  bytes. `shutong_note` add and verify no longer spawn `python3` and no longer
+  require PyYAML. `shutong-mcp doctor` drops the PyYAML check.
+- Updated the architecture and workflow diagrams and documentation.
+
 ## 0.2.1 — 2026-11-21
 
 ### Fixed

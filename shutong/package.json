@@ -1,17 +1,11 @@
 {
   "name": "shutong",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "files": [
     "bin/shutong",
     "src/**/*.ts",
-    "skills/**/*.md",
-    "python-backend/README.md",
-    "python-backend/pyproject.toml",
-    "python-backend/shutong_backend/**/*.py",
-    "python-backend/shutong_backend/templates/**/*.md",
-    "python-backend/shutong_backend/templates/**/*.json",
-    "python-backend/shutong_backend/templates/**/*.j2"
+    "skills/**/*.md"
   ],
   "bin": {
     "shutong": "./bin/shutong"
@@ -20,7 +14,6 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "prepack": "bun scripts/bundle-backend.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test --timeout 30000",
     "build": "bun build ./src/index.ts --compile --outfile dist/shutong"

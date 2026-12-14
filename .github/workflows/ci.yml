@@ -9,27 +9,19 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.12"]
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v3
+      - uses: actions/setup-node@v4
         with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Install the project
-        run: uv sync --all-extras --dev
-
-      - name: Run tests
-        run: uv run pytest packages/shutong/tests/ -v --tb=short
-        env:
-          SHUTONG_CORPUS_ROOT: ./corpus
-          SHUTONG_LIBRARY_ROOT: ./library
-          SHUTONG_GLOSSARY_DIR: ./.shutong/glossary
-
-      - name: Check import works
-        run: uv run python -c "from shutong.mcp_server import TOOL_DEFINITIONS; print(f'{len(TOOL_DEFINITIONS)} tools registered')"
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test ./test
+        working-directory: shutong
+      - run: npm ci
+        working-directory: packages/shutong-mcp
+      - run: npm run build
+        working-directory: packages/shutong-mcp
+      - run: npm test
+        working-directory: packages/shutong-mcp

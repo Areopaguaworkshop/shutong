@@ -3,8 +3,6 @@ export interface ShutongConfig {
   corpus_root: string
   library_root: string
   glossary_dir: string
-  python_bin: string
-  backend_module: string
   llm: LlmConfig
   plugins: PluginsConfig
   memory: MemoryConfig

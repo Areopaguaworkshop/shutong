@@ -32,10 +32,6 @@ test("writeProjectConfig creates config file", () => {
   rmSync(testRoot, { recursive: true, force: true })
 })
 
-test("default config has correct backend module", () => {
-  const config = loadConfig(path.join(tmpDir, "nonexistent.toml"))
-  expect(config.backend_module).toBe("shutong_backend.rpc_server")
-})
 
 test("default config has Ollama provider settings", () => {
   const config = loadConfig(path.join(tmpDir, "nonexistent.toml"))
@@ -51,7 +47,6 @@ test("project config paths resolve from the project root", () => {
   expect(config.corpus_root).toBe(path.join(tmpDir, "corpus"))
   expect(config.library_root).toBe(path.join(tmpDir, "library"))
   expect(config.glossary_dir).toBe(path.join(tmpDir, "research", "glossary"))
-  expect(config.python_bin).toBe(path.join("/tmp", ".venv", "bin", "python"))
 })
 
 test("discoverConfig resolves a project's configured corpus path", () => {

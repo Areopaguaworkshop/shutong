@@ -18,3 +18,14 @@ tool and no `pipeline_id`; the backend keeps the state.
 
 Stop at the first missing gate and tell the scholar which stage blocks the draft.
 Never describe a stage as complete without the tool result that proves it.
+
+For section work in a local checkout, load the latest paper-local section
+revision with the section command documented in the MCP README. Run
+`shutong_paper_audit` with the section's supporting and contrary claim IDs in
+`section_claim_ids`. Report missing section claims before drafting. After the
+scholar requests prose, link each sentence to its supporting claims and review
+the changed sentences against their exact source spans. Check whether the
+revision drops material contrary evidence, changes a quotation, uses a wrong
+locator, or relies on unreviewed analysis. Save the findings with the new
+revision. Reuse unchanged approved sentences and recheck readiness before
+exporting the approved draft.

@@ -5,7 +5,6 @@ import { runStatus } from "./cli/status"
 import { initProject } from "./cli/init"
 import { HOSTS, type Host } from "./cli/hosts"
 import { addPaperSource, auditPaper, createPaper, paperStatus, usePaper, type SourceRole } from "./cli/papers"
-import { setupBackend } from "./cli/setup"
 
 export async function run(): Promise<void> {
   await yargs(hideBin(process.argv))
@@ -40,12 +39,6 @@ export async function run(): Promise<void> {
         }
       },
     )
-    .command("setup", "Create or verify the per-user Shutong Python backend", () => {}, async () => {
-      const result = setupBackend()
-      console.log(result.detail)
-      if (!result.ok) { process.exitCode = 1; return }
-      console.log(`Python: ${result.python}`)
-    })
     .command("paper <action> [id] [source]", "Create, use, inspect, audit, or add sources to a paper", (y) => y.positional("action", { choices: ["create", "add-source", "use", "status", "audit"] as const }).positional("id", { type: "string" }).positional("source", { type: "string" }).option("title", { type: "string" }).option("question", { type: "string" }).option("role", { choices: ["primary", "secondary", "unknown"] as const, default: "unknown" }), (argv) => {
       const root = process.cwd()
       const action = argv.action as string
@@ -66,7 +59,7 @@ export async function run(): Promise<void> {
         console.log(JSON.stringify(auditPaper(root, argv.id as string | undefined), null, 2))
       }
     })
-    .command("doctor", "Diagnose launcher, project scaffold, Ollama, and backend health", () => {}, async () => {
+    .command("doctor", "Diagnose project scaffold and TypeScript MCP health", () => {}, async () => {
       const failures = await runDoctor(process.cwd())
       process.exitCode = failures > 0 ? 1 : 0
     })

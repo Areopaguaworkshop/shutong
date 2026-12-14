@@ -146,7 +146,6 @@ entities.json
 .shutong-dist/
 dist/
 shutong/dist/
-shutong/python-backend/
 .opencode/
 .claude/
 .pi/
