@@ -20,7 +20,7 @@ to DOCX. Workspace scope, corpus integrity checks, and session state live locall
 
 ## Architecture
 
-![Shutong architecture: host agent, TypeScript MCP server, SQLite FTS5 index, CiteIndex CLI, local corpus, paper workspace and optional retrieval worker](docs/images/shutong-architecture.png)
+![Shutong architecture: host agent, TypeScript MCP server, SQLite FTS5 index, CiteIndex CLI, local corpus, paper workspace and optional retrieval worker](docs/images/shutong-architecture.svg)
 
 The host agent follows the project skills and calls the TypeScript MCP server
 over stdio. The server queries public bibliography providers, retrieves and
@@ -93,7 +93,7 @@ Workspace Planner, Bibliographer, Ingestor, and Verifier.
 
 ### The workflow, step by step
 
-![Shutong workflow from a section question through evidence audit and draft review](docs/images/shutong-workflow.png)
+![Shutong workflow from a section question through evidence audit and draft review](docs/images/shutong-workflow.svg)
 
 1. Confirm the work and choose the source scope.
 2. Use `explore-bibliography` to discover sources as needed. Approve access, ingest them, and refresh the index.
