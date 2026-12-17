@@ -229,3 +229,20 @@ latest saved record and reruns the audit against current evidence. To save a
 scholar-requested draft, supply `draft_requested: true`, `sentences` as
 objects with `text` and `claim_ids`, and `review` as a list of findings from
 the host's source review. Draft writes require a passing section audit.
+
+## Open a passage on the original source
+
+Run `shutong_search`. When an indexed passage has a unique CiteIndex evidence
+entry, the result includes `source_evidence` and its declared root. Load the
+trusted root from a previously saved run receipt, then call
+`shutong_open_passage` with the result's `source_id`, `node_id`, and that
+`trusted_root`. Open the returned local HTML path. The viewer verifies the
+source file digest and proof before rendering. A declared search result root
+does not independently establish trust.
+
+For PDFs, set `SHUTONG_EVIDENCE_SOURCE_ROOT` to the directory containing the
+original PDFs. Set `SHUTONG_EVIDENCE_PYTHON` to a Python interpreter with
+PyMuPDF. HTML records use the saved `source.html` in the corpus and can use
+the default `python3`. A PDF region encloses the original text block when
+coordinates are available. Page-only evidence opens the page without
+claiming a precise highlight.
