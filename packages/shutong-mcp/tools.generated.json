@@ -1,5 +1,30 @@
 [
   {
+    "description": "Verify a search passage against a separately pinned CiteIndex evidence root and render the original source in a local HTML file.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "trusted_root": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "source_id",
+        "node_id",
+        "trusted_root"
+      ],
+      "additionalProperties": false
+    },
+    "name": "shutong_open_passage"
+  },
+  {
     "description": "Search the local corpus by keyword, regular expression or ranked citable passages.",
     "inputSchema": {
       "oneOf": [

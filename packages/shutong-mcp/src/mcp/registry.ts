@@ -12,6 +12,7 @@ import { handleMemory } from "../tools/memory.ts";
 import { handlePaperAudit } from "../tools/audit.ts";
 import { handleExportDocx } from "../tools/docx.ts";
 import { handleOutreach } from "../tools/outreach.ts";
+import { openPassage } from "../tools/evidence.ts";
 import { handleSearch } from "../tools/search.ts";
 import { handleSource } from "../tools/source.ts";
 import { handleIngestStatus, handleDeleteDocument } from "../tools/ingest.ts";
@@ -39,6 +40,7 @@ const definitions = JSON.parse(readFileSync(definitionFile, "utf8")) as ToolDefi
 /** The first read-only vertical slice. */
 export const IMPLEMENTED_TOOLS = new Set([
   "shutong_search",
+  "shutong_open_passage",
   "shutong_verify",
   "shutong_corpus",
   "shutong_citation",
@@ -75,6 +77,8 @@ async function dispatch(name: string, args: Record<string, unknown>): Promise<un
   switch (name) {
     case "shutong_search":
       return handleSearch(args);
+    case "shutong_open_passage":
+      return openPassage(args);
     case "shutong_verify":
       return handleVerify(args);
     case "shutong_corpus":

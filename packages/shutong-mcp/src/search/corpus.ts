@@ -93,7 +93,7 @@ export function extractNodes(document: any, sourceId: string): SourceNode[] {
       .map((node: any, index: number): SourceNode | null => {
         const text = String(node?.text ?? "");
         if (!text.trim()) return null;
-        const page = Number(node?.page ?? node?.physical_page_index ?? 0) || 0;
+        const page = Number(node?.page ?? (Number.isInteger(node?.physical_page_index) ? Number(node.physical_page_index) + 1 : 0)) || 0;
         const hash = String(node?.sha256 ?? sha256Hex(canonicalizeText(text)));
         return {
           node_id: String(node?.node_id ?? `${sourceId}:p${page}:node${index}:${hash.slice(0, 8)}`),
@@ -109,8 +109,9 @@ export function extractNodes(document: any, sourceId: string): SourceNode[] {
   }
 
   const nodes: SourceNode[] = [];
-  for (const page of Array.isArray(document.pages) ? document.pages : []) {
-    const pageNumber = Number(page?.page_number ?? 0) || 0;
+  const pages = document.structure?.pages ?? document.pages;
+  for (const page of Array.isArray(pages) ? pages : []) {
+    const pageNumber = Number(Number.isInteger(page?.physical_page_index) ? page.physical_page_index + 1 : page?.page_number ?? 0) || 0;
     const columns = Array.isArray(page?.columns) ? page.columns : [];
     const paragraphs = columns.length
       ? columns.flatMap((column: any) => (Array.isArray(column?.paragraphs) ? column.paragraphs : []))

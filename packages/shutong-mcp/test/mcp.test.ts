@@ -216,6 +216,7 @@ process.stdout.write(JSON.stringify({ status: "ok", document_path: dir, standard
         "shutong_ingest_status",
         "shutong_memory",
         "shutong_note",
+        "shutong_open_passage",
         "shutong_outreach",
         "shutong_paper_audit",
         "shutong_paper_export_docx",

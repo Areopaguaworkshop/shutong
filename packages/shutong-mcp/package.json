@@ -13,6 +13,7 @@
   "files": [
     "dist",
     "scripts/retrieve.py",
+    "scripts/evidence.py",
     "tools.generated.json",
     "README.md",
     "CHANGELOG.md",

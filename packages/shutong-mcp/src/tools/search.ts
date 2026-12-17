@@ -1,5 +1,6 @@
 import { searchPassages } from "./passage-search.ts";
 import { currentPaperId, sourcePaper, StoreError } from "./paper-store.ts";
+import { attachSourceEvidence } from "./evidence.ts";
 import { getSearchIndex, errorPayload } from "./context.ts";
 
 export interface SearchArgs {
@@ -44,7 +45,9 @@ export async function handleSearch(args: SearchArgs): Promise<Record<string, unk
   }
   sourceIds = sourceIds === undefined ? undefined : [...new Set(sourceIds)];
   if (mode === "passages") {
-    return searchPassages(index, args, { limit, sourceIds });
+    const result = await searchPassages(index, args, { limit, sourceIds });
+    if (Array.isArray(result.results)) result.results = attachSourceEvidence(result.results, index);
+    return result;
   }
 
   if (mode === "regex") {
@@ -69,7 +72,7 @@ export async function handleSearch(args: SearchArgs): Promise<Record<string, unk
       query: pattern,
       retrieval_method: "regex",
       total_results: results.length,
-      results,
+      results: attachSourceEvidence(results, index),
     };
   }
 
@@ -94,6 +97,6 @@ export async function handleSearch(args: SearchArgs): Promise<Record<string, unk
     query,
     retrieval_method: "bm25",
     total_results: results.length,
-    results,
+    results: attachSourceEvidence(results, index),
   };
 }

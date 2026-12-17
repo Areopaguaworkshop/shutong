@@ -264,14 +264,15 @@ function analysisNodeList(document: any, sourceId: string): AnalysisNode[] {
           source_id: sourceId,
           section_path: node.section_path ?? `p${node.page ?? 0}`,
           sha256: String(node.sha256 ?? sha256Hex(canonicalizeText(text))),
-          page: Number(node.page ?? node.physical_page_index ?? 0) || 0,
+          page: Number(node.page ?? (Number.isInteger(node.physical_page_index) ? Number(node.physical_page_index) + 1 : 0)) || 0,
           node_id: String(node.node_id ?? `${sourceId}:p${node.page ?? 0}:node${index}`),
         } as AnalysisNode;
       });
   }
   const nodes: AnalysisNode[] = [];
-  for (const page of Array.isArray(document.pages) ? document.pages : []) {
-    const pageNumber = Number(page?.page_number ?? 0) || 0;
+  const pages = document.structure?.pages ?? document.pages;
+  for (const page of Array.isArray(pages) ? pages : []) {
+    const pageNumber = Number(Number.isInteger(page?.physical_page_index) ? page.physical_page_index + 1 : page?.page_number ?? 0) || 0;
     const columns = Array.isArray(page?.columns) ? page.columns : [];
     const paragraphs = columns.length
       ? columns.flatMap((column: any) => (Array.isArray(column?.paragraphs) ? column.paragraphs : []))
